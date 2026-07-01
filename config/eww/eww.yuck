@@ -1,0 +1,250 @@
+;; ============================================================
+;;  System-monitor pane · ASCII / terminal-art · orange
+;; ============================================================
+
+(defpoll stats :interval "2s" :initial "{\"host\":\"\",\"uptime\":\"\",\"temp\":0,\"cpu\":0,\"cpu_bar\":\"\",\"cores\":\"\",\"ram\":0,\"ram_bar\":\"\",\"ram_txt\":\"\",\"disk\":0,\"disk_bar\":\"\",\"disk_txt\":\"\",\"net_up\":\"\",\"net_down\":\"\",\"procs\":[]}"
+  `python3 $HOME/.config/eww/scripts/stats.py`)
+
+(defwidget div [text]
+  (label :class "div" :halign "fill" :text text))
+
+(defwidget sysmon []
+  (box :class "pane" :orientation "v" :space-evenly false :vexpand false :valign "start"
+    ;; header
+    (box :class "head"
+      (label :class "host" :halign "start" :hexpand true :text "▌ ${stats.host}")
+      (label :class "up"   :halign "end"   :text "${stats.uptime}"))
+
+    (div :text "├─ load ──────────────────┤")
+    (label :class "row" :halign "start" :text " cpu [${stats.cpu_bar}] ${stats.cpu}%")
+    (label :class "row" :halign "start" :text " mem [${stats.ram_bar}] ${stats.ram}%  ${stats.ram_txt}")
+    (label :class "row" :halign "start" :text " dsk [${stats.disk_bar}] ${stats.disk}%  ${stats.disk_txt}")
+    (label :class "row" :halign "start" :text " tmp  ${stats.temp}°C")
+
+    (div :text "├─ cores ─────────────────┤")
+    (label :class "spark" :halign "center" :text "${stats.cores}")
+
+    (div :text "├─ net ───────────────────┤")
+    (label :class "row" :halign "start" :text " ↓ ${stats.net_down}/s   ↑ ${stats.net_up}/s")
+
+    (div :text "├─ procs ─────────────────┤")
+    (box :orientation "v" :space-evenly false
+      (for p in {stats.procs}
+        (label :class "row" :halign "start"
+               :text " ${p.name} [${p.bar}] ${p.cpu}%")))))
+
+(defwindow sysmon
+  :monitor 0
+  :geometry (geometry :anchor "center" :width "270px" :height "0px")
+  :stacking "overlay"
+  :focusable false
+  (sysmon))
+
+
+;; ============================================================
+;;  CONTROL CENTER · slide-in dashboard · orange ASCII
+;; ============================================================
+
+(defvar dash_reveal false)
+(defvar todo_input "")
+(defvar lum_pct 0)   ;; slider position, only changed by the user dragging it
+(defvar cal_input "")
+(defvar pwr_open false)
+(defpoll bean_count :interval "250ms" :initial "0"
+  `bash $HOME/.config/eww/scripts/bean.sh get`)
+
+(deflisten media
+  :initial '{"status":"Stopped","artist":"","title":"Nothing playing","album":""}'
+  `bash $HOME/.config/eww/scripts/media.sh`)
+(deflisten viz :initial "▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁"
+  `bash $HOME/.config/eww/scripts/viz.sh`)
+(defpoll notifs :interval "3s" :initial '{"count":0,"list":[]}'
+  `python3 $HOME/.config/eww/scripts/notifications.py`)
+(defpoll todo :interval "1s" :initial '{"count":0,"left":0,"items":[]}'
+  `python3 $HOME/.config/eww/scripts/todo.py list`)
+(defpoll dtime :interval "5s" :initial "" `date '+%H:%M  %a %d %b'`)
+(defpoll lights :interval "2s" :initial '{"items":[],"anyon":false,"ok":false}'
+  `python3 $HOME/.config/eww/scripts/ha.py list`)
+(defpoll cal :interval "60s" :initial '{"ok":false,"events":[]}'
+  `python3 $HOME/.config/eww/scripts/gcal.py list`)
+(defpoll themes :interval "4s" :initial '{"themes":[],"current":null}'
+  `python3 $HOME/.config/themer/core.py json`)
+
+;; ---- reusable ASCII panel box ------------------------------
+(defwidget abox [title ?klass]
+  (box :class "abox ${klass ?: ''}" :orientation "v" :space-evenly false
+       :hexpand true :vexpand false :valign "start"
+    (label :class "abox-title" :halign "start" :text title)
+    (box :class "abox-body" :orientation "v" :space-evenly false :vexpand false :valign "start"
+      (children))))
+
+;; ---- MEDIA -------------------------------------------------
+(defwidget p_media []
+  (abox :title "┌─ MUSIC ──────────────┐" :klass "p-music"
+    (label :class "viz" :halign "center" :text "${viz}")
+    (label :class "row" :halign "start" :limit-width 40
+           :text " ${media.status == 'Playing' ? '▶' : '❚❚'} ${media.title}")
+    (label :class "row dim" :halign "start" :limit-width 40
+           :text "   ${media.artist != '' ? media.artist : '—'}")
+    (box :class "mbtns" :halign "center" :space-evenly false :spacing 22
+      (button :class "mbtn" :onclick "$HOME/.nix-profile/bin/playerctl -p feishin,%any previous"   "◀◀")
+      (button :class "mbtn" :onclick "$HOME/.nix-profile/bin/playerctl -p feishin,%any play-pause"
+              {media.status == 'Playing' ? "❚❚" : "▶"})
+      (button :class "mbtn" :onclick "$HOME/.nix-profile/bin/playerctl -p feishin,%any next"       "▶▶"))))
+
+;; ---- HARDWARE (reuses stats) -------------------------------
+(defwidget p_hw []
+  (abox :title "┌─ HARDWARE ──┐" :klass "p-hw"
+    (label :class "row" :halign "start" :text " cpu [${stats.cpu_bar}] ${stats.cpu}%")
+    (label :class "row" :halign "start" :text " mem [${stats.ram_bar}] ${stats.ram}%")
+    (label :class "row" :halign "start" :text " dsk [${stats.disk_bar}] ${stats.disk}%")
+    (label :class "row" :halign "start" :text " tmp ${stats.temp}°C  net ↓${stats.net_down}/s")
+    (label :class "spark" :halign "center" :text "${stats.cores}")))
+
+;; ---- NOTIFICATIONS -----------------------------------------
+(defwidget p_notif []
+  (abox :title "┌─ NOTIFICATIONS ──┐" :klass "p-notif"
+    (label :class "row dim" :halign "start" :visible {notifs.count == 0} :text " ── none ──")
+    (box :orientation "v" :space-evenly false
+      (for n in {notifs.list}
+        (box :class "notif" :orientation "v" :space-evenly false
+          (label :class "row" :halign "start" :limit-width 26 :text " ${n.app}: ${n.summary}")
+          (label :class "row dim" :halign "start" :limit-width 28 :text "   ${n.body}"))))
+    (button :class "linkbtn" :halign "start" :onclick "dunstctl history-clear" " ├─ clear all ─┤")))
+
+;; ---- TODO --------------------------------------------------
+(defwidget p_todo []
+  (abox :title "┌─ TODO (${todo.left} left) ──┐" :klass "p-todo"
+    (box :orientation "v" :space-evenly false
+      (for t in {todo.items}
+        (box :class "todo-row" :space-evenly false
+          (button :class "todo-check" :onclick "python3 $HOME/.config/eww/scripts/todo.py toggle ${t.i}"
+                  {t.done ? "[x]" : "[ ]"})
+          (label :class "row ${t.done ? 'done' : ''}" :halign "start" :hexpand true :limit-width 22
+                 :text " ${t.text}")
+          (button :class "todo-del" :onclick "python3 $HOME/.config/eww/scripts/todo.py remove ${t.i}" "✕"))))
+    (input :class "todo-input" :value todo_input
+           :onchange "eww update todo_input='{}'"
+           :onaccept "python3 $HOME/.config/eww/scripts/todo.py add {} && eww update todo_input=''")))
+
+;; ---- LIGHTS (Home Assistant — phase 2) ---------------------
+(defwidget p_lights []
+  (abox :title "┌─ HOME ASSISTANT ─┐" :klass "p-ha"
+    (label :class "row dim" :halign "start" :visible {!lights.ok} :text " HA unreachable")
+    (box :class "li-block" :orientation "v" :space-evenly false :visible {lights.ok}
+      (box :class "li-row" :space-evenly false
+        (label :class "row ${lights.lumiere_on ? '' : 'dim'}" :halign "start" :hexpand true
+               :text " ${lights.lumiere_on ? '◉' : '○'} Lumiere ${lights.lumiere_on ? lights.lumiere_pct + '%' : ''}")
+        (button :class "li-btn ${lights.lumiere_on ? 'on' : 'off'}"
+                :onclick "python3 $HOME/.config/eww/scripts/ha.py toggle light.lumiere"
+                {lights.lumiere_on ? "[ ON  ]" : "[ OFF ]"}))
+      ;; slider tracks live brightness ({lights.lumiere_pct}); the eventbox sets
+      ;; a hover flag so ha.py only writes while you're actually on the slider,
+      ;; ignoring eww's spurious construction/poll onchange fires
+      (eventbox :onhover "touch /tmp/lum_hovering" :onhoverlost "rm -f /tmp/lum_hovering"
+        (scale :class "li-scale" :hexpand true :value {lights.lumiere_pct} :min 0 :max 100
+               :onchange "python3 $HOME/.config/eww/scripts/ha.py bright light.lumiere {}")))))
+
+;; ---- CALENDAR (Google — phase 2) ---------------------------
+(defwidget p_cal []
+  (abox :title "┌─ CALENDAR ───────────────┐" :klass "p-cal"
+    (label :class "row dim" :halign "start" :visible {!cal.ok} :text " not connected")
+    (box :orientation "v" :space-evenly false :visible {cal.ok}
+      (label :class "row dim" :halign "start" :visible {arraylength(cal.events) == 0}
+             :text " no upcoming events")
+      (for e in {cal.events}
+        (box :class "cal-ev" :space-evenly false
+          (label :class "row dim cal-when" :halign "start" :text " ${e.when}")
+          (label :class "row" :halign "start" :hexpand true :limit-width 22 :text "  ${e.summary}")))
+      (input :class "todo-input" :value cal_input
+             :onchange "eww update cal_input='{}'"
+             :onaccept "python3 $HOME/.config/eww/scripts/gcal.py add {} && eww update cal_input=''"))))
+
+;; ---- BEAN tracker -----------------------------------------
+(defwidget bean_line [txt]
+  (label :class "bean-art" :halign "center"
+         :style "font-size: ${round(12 + bean_count * 0.45, 0)}px;"
+         :text txt))
+
+(defwidget p_bean []
+  (abox :title "┌─ BEAN ───────────────────┐" :klass "p-bean"
+    (box :orientation "v" :space-evenly false :halign "center"
+      (box :class "bean-stage" :halign "center" :valign "center" :vexpand false
+        (box :orientation "v" :space-evenly false :halign "center"
+          (bean_line :txt " .---.")
+          (bean_line :txt "(  |  )")
+          (bean_line :txt "(  |  )")
+          (bean_line :txt " '---'")))
+      (box :class "bean-ctrl" :halign "center" :space-evenly false :spacing 16
+        (button :class "bean-btn" :onclick "bash $HOME/.config/eww/scripts/bean.sh dec" "−")
+        (label :class "bean-count" :text "${bean_count}")
+        (button :class "bean-btn" :onclick "bash $HOME/.config/eww/scripts/bean.sh inc" "+")))))
+
+;; ---- THEMES switcher --------------------------------------
+(defwidget p_themes []
+  (abox :title "┌─ THEMES ─────────┐" :klass "p-themes"
+    (box :orientation "v" :space-evenly false
+      (for t in {themes.themes}
+        (button :class "theme-btn ${t == themes.current ? 'active' : ''}"
+                :onclick "python3 $HOME/.config/themer/core.py apply ${t} &"
+                :halign "start"
+                "${t == themes.current ? '●' : '○'} ${t}"))
+      (button :class "linkbtn" :halign "start"
+              :onclick "~/.config/themer/launch.sh" " ├─ edit / new ─┤"))))
+
+;; ---- the dashboard grid (matches the mockup) ---------------
+(defwidget dashboard []
+  (box :class "dash" :orientation "v" :vexpand true :valign "center" :halign "end"
+    (box :class "dash-inner" :orientation "v" :space-evenly false :spacing 12
+      (box :class "dash-head" :space-evenly false
+        (label :class "dash-title" :hexpand true :halign "start" :text "▌ CONTROL CENTER")
+        (label :class "dash-clock" :halign "end" :text "${dtime}")
+        (button :class "pwr-toggle ${pwr_open ? 'open' : ''}" :halign "end"
+                :onclick "eww update pwr_open=${!pwr_open}" "⏻"))
+      ;; power options (revealed by the ⏻ button so a shutdown can't be mis-clicked)
+      (revealer :transition "slidedown" :duration "200ms" :reveal pwr_open
+        (box :class "power-row" :halign "center" :space-evenly false :spacing 7
+          (button :class "pwr-btn lock" :onclick "eww update pwr_open=false; hyprctl dispatch exec hyprlock" " lock")
+          (button :class "pwr-btn" :onclick "eww update pwr_open=false; systemctl poweroff"  "⏻ shutdown")
+          (button :class "pwr-btn" :onclick "eww update pwr_open=false; systemctl reboot"    "⟳ reboot")
+          (button :class "pwr-btn" :onclick "eww update pwr_open=false; systemctl suspend"   "⏾ suspend")
+          (button :class "pwr-btn" :onclick "eww update pwr_open=false; systemctl hibernate" "❄ hibernate")))
+      ;; row 1 — Music, full width
+      (p_media)
+      ;; row 2 — Calendar (wide) | Hardware + Home Assistant stacked
+      (box :class "mid-row" :orientation "h" :space-evenly false :spacing 12
+        (p_cal)
+        (box :class "mid-right" :orientation "v" :space-evenly false :spacing 12
+          (p_hw) (p_lights)))
+      ;; row 3 — TODO | Notifications
+      (box :class "bot-row" :orientation "h" :space-evenly false :spacing 12
+        (p_todo) (p_notif))
+      ;; row 4 — Themes switcher (bean moved to its own Super+B window)
+      (box :class "bot-row" :orientation "h" :space-evenly false :spacing 12
+        (p_themes)))))
+
+;; ---- standalone BEAN window (Super+B) ---------------------
+;; Pulled out of the dashboard into its own overlay so the bean counter has a
+;; dedicated keybind. Wrapped in a frosted pane (like .dash-inner) so it reads
+;; well floating over the wallpaper; blurred by the existing gtk-layer-shell
+;; layerrule. p_bean is reused as-is.
+(defwidget bean_pane []
+  (box :class "bean-pane" :orientation "v" :space-evenly false :valign "start"
+    (p_bean)))
+
+(defwindow bean
+  :monitor 0
+  :geometry (geometry :anchor "center" :width "260px" :height "0px")
+  :stacking "overlay"
+  :focusable false
+  (bean_pane))
+
+;; Exclusive layer: reserves the right edge so tiled windows shift left
+;; (niri-style) when it opens, and snap back when it closes.
+(defwindow dashboard
+  :monitor 0
+  :geometry (geometry :anchor "right center" :width "600px" :height "100%")
+  :stacking "overlay"
+  :exclusive true
+  :focusable "ondemand"
+  (dashboard))

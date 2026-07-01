@@ -1,0 +1,17 @@
+# ---- secrets (never commit) ----
+config/eww/ha.env
+config/eww/gcal.env
+config/eww/gcal_token.json
+
+# ---- per-machine / runtime state ----
+config/eww/todo.json
+config/eww/bean_count
+config/themer/state.json
+
+# ---- caches ----
+**/__pycache__/
+*.pyc
+*~
+
+# editor/backup files
+*.bak

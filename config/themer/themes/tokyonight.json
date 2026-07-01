@@ -1,0 +1,22 @@
+{
+  "name": "tokyonight",
+  "wallpaper": "/home/stoat/Pictures/wallpaper_orange.jpg",
+  "colors": {
+    "bg": "#1a1b26",
+    "bg_alt": "#24283b",
+    "accent": "#7aa2f7",
+    "accent2": "#bb9af7",
+    "bright": "#9eccff",
+    "dim": "#3d59a1",
+    "text": "#c0caf5",
+    "text_dim": "#565f89",
+    "border_inactive": "#292e42",
+    "red": "#f7768e",
+    "green": "#9ece6a",
+    "yellow": "#e0af68",
+    "blue": "#7aa2f7",
+    "aqua": "#7dcfff",
+    "purple": "#bb9af7"
+  },
+  "music": { "enabled": false, "path": "/home/stoat/Music", "volume": 45 }
+}

@@ -1,0 +1,71 @@
+/* layout + style; colors come from the themer-generated colors.rasi */
+@import "colors.rasi"
+
+* {
+    font: "JetBrainsMono Nerd Font 12";
+    background-color: transparent;
+    text-color:       @fg;
+}
+
+window {
+    width:            620px;
+    background-color: @bg;
+    border:           2px;
+    border-color:     @accent;
+    border-radius:    14px;
+    padding:          16px;
+}
+
+mainbox {
+    spacing:  12px;
+    children: [ inputbar, listview ];
+}
+
+inputbar {
+    background-color: @bg-alt;
+    border-radius:    10px;
+    padding:          10px 14px;
+    spacing:          10px;
+    children:         [ prompt, entry ];
+}
+
+prompt {
+    text-color: @accent;
+}
+
+entry {
+    placeholder:        "search apps...";
+    placeholder-color:  @fg-dim;
+    cursor:             text;
+}
+
+listview {
+    lines:        8;
+    columns:      1;
+    scrollbar:    false;
+    spacing:      4px;
+    fixed-height: false;
+}
+
+element {
+    padding:       7px 12px;
+    border-radius: 8px;
+    spacing:       12px;
+}
+
+element normal active   { text-color: @accent2; }
+element selected normal,
+element selected active  {
+    background-color: @accent;
+    text-color:       @bg;
+}
+
+element-icon {
+    size:           28px;
+    vertical-align: 0.5;
+}
+
+element-text {
+    vertical-align: 0.5;
+    highlight:      bold;
+}

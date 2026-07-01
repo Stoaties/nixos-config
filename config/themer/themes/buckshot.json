@@ -1,0 +1,26 @@
+{
+  "name": "buckshot",
+  "wallpaper": "/home/stoat/Downloads/buckshot.png",
+  "colors": {
+    "bg": "#0e110d",
+    "bg_alt": "#181c15",
+    "accent": "#97a85a",
+    "accent2": "#d6a23e",
+    "bright": "#c7d18c",
+    "dim": "#525c30",
+    "text": "#cdc6ad",
+    "text_dim": "#837d68",
+    "border_inactive": "#2a2e22",
+    "red": "#c33b2a",
+    "green": "#97a85a",
+    "yellow": "#d6a23e",
+    "blue": "#5f7d8c",
+    "aqua": "#71a08c",
+    "purple": "#9a7a8e"
+  },
+  "music": {
+    "enabled": true,
+    "path": "/home/stoat/buckshot.webm",
+    "volume": 20
+  }
+}

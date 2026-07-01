@@ -1,0 +1,239 @@
+// ============================================================
+//  ASCII / terminal-art - mostly orange
+// ============================================================
+$bg0:      #1d2021;
+$orange:   #fe8019;
+$bright:   #ffb04d;   // highlight
+$dim:      #b8590f;   // dim orange (dividers / empty)
+$red:      #fb4934;   // power / alerts
+
+* {
+  all: unset;
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 12px;
+}
+
+.pane {
+  background-color: rgba(29, 32, 33, 0.96);
+  border: 2px solid $orange;
+  border-radius: 4px;
+  padding: 8px 10px;
+  color: $orange;
+}
+
+.head { margin-bottom: 4px; }
+.host { color: $bright; font-weight: bold; font-size: 13px; }
+.up   { color: $dim; font-size: 11px; }
+
+.div {
+  color: $dim;
+  font-size: 11px;
+  margin: 5px 0 3px 0;
+}
+
+.row {
+  color: $orange;
+  font-size: 12px;
+  padding: 1px 0;
+}
+
+.spark {
+  color: $bright;
+  font-size: 13px;
+  padding: 2px 0;
+}
+
+/* ============================================================
+   CONTROL CENTER - orange ASCII
+   ============================================================ */
+.dash {
+  background-color: transparent;
+  padding: 0 14px;
+}
+
+/* the global frosted pane holding all panels (waybar grey, translucent) */
+.dash-inner {
+  background-color: rgba(29, 32, 33, 0.88);
+  border: 2px solid $orange;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.dash-head { margin-bottom: 12px; }
+.dash-title { color: $bright; font-size: 16px; font-weight: bold; }
+.dash-clock { color: $dim; font-size: 13px; }
+
+/* per-panel ASCII box */
+.abox {
+  background-color: transparent;
+  border: 1px solid $dim;
+  border-radius: 4px;
+  padding: 6px 9px 9px 9px;
+}
+.abox-title { color: $bright; font-size: 12px; font-weight: bold; margin-bottom: 4px; }
+.abox-body { }
+
+.dim  { color: $dim; }
+.done { color: $dim; }
+
+/* media */
+.mbtns { margin-top: 8px; }
+.mbtn {
+  color: $orange;
+  font-size: 13px;
+  padding: 3px 10px;
+  border: 1px solid $dim;
+  border-radius: 4px;
+  margin: 0 2px;
+}
+.mbtn:hover { color: $bg0; background-color: $orange; }
+
+/* notifications */
+.notif { margin-bottom: 5px; }
+.linkbtn { color: $dim; font-size: 11px; margin-top: 4px; }
+.linkbtn:hover { color: $orange; }
+
+/* todo */
+.todo-row { padding: 1px 0; }
+.todo-check { color: $orange; font-size: 12px; padding: 0 4px 0 0; }
+.todo-check:hover { color: $bright; }
+.todo-del { color: $dim; font-size: 11px; padding: 0 0 0 6px; }
+.todo-del:hover { color: $orange; }
+.todo-input {
+  color: $bright;
+  background-color: rgba(40, 40, 40, 0.6);
+  border: 1px solid $dim;
+  border-radius: 4px;
+  padding: 3px 7px;
+  margin-top: 7px;
+  caret-color: $orange;
+}
+.todo-input:focus { border-color: $orange; }
+
+/* lights */
+.li-row { padding: 2px 0; }
+.li-btn {
+  color: $dim;
+  font-size: 11px;
+  border: 1px solid $dim;
+  border-radius: 4px;
+  padding: 0 6px;
+  margin-left: 8px;
+}
+.li-btn.on { color: $bg0; background-color: $orange; border-color: $orange; }
+.li-btn:hover { color: $orange; }
+.li-btn.on:hover { color: $bg0; }
+
+.li-block { margin-bottom: 4px; }
+.li-scale {
+  margin: 6px 2px 2px 2px;
+  min-height: 14px;
+}
+.li-scale trough {
+  background-color: $dim;
+  border-radius: 6px;
+  min-height: 5px;
+}
+.li-scale trough highlight {
+  background-color: $orange;
+  border-radius: 6px;
+}
+.li-scale slider {
+  background-color: $bright;
+  border-radius: 8px;
+  min-width: 13px;
+  min-height: 13px;
+  margin: -5px 0;
+}
+
+/* ===== mockup layout: visualizer + panel proportions ===== */
+.viz {
+  color: $bright;
+  font-size: 15px;
+  margin-bottom: 6px;
+  letter-spacing: -1px;
+}
+
+/* per-panel min sizes to approximate the mockup */
+.p-music { min-height: 96px; }
+.p-cal   { min-height: 170px; }
+.p-hw    { min-height: 86px; }
+.p-ha    { min-height: 72px; }
+.p-todo  { min-height: 132px; }
+.p-notif { min-height: 132px; }
+
+/* calendar is the wide one; the right stack is content-width */
+.mid-right { min-width: 188px; }
+
+/* calendar */
+.cal-ev { padding: 1px 0; }
+.cal-when { color: $orange; min-width: 96px; }
+
+/* power button + menu */
+.pwr-toggle {
+  color: $dim;
+  font-size: 15px;
+  padding: 0 6px;
+  margin-left: 10px;
+  border-radius: 4px;
+}
+.pwr-toggle:hover { color: $red; }
+.pwr-toggle.open { color: $red; }
+
+.power-row { margin: 2px 0 2px 0; }
+.pwr-btn {
+  color: $orange;
+  font-size: 12px;
+  padding: 3px 9px;
+  border: 1px solid $dim;
+  border-radius: 4px;
+}
+.pwr-btn:hover { color: $bg0; background-color: $red; border-color: $red; }
+
+.pwr-btn.lock:hover { color: $bg0; background-color: $orange; border-color: $orange; }
+
+/* bean tracker */
+.p-bean .abox-body { }
+/* standalone bean window (Super+B) - frosted pane like the dashboard */
+.bean-pane {
+  background-color: rgba(29, 32, 33, 0.88);
+  border: 2px solid $orange;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.bean-stage {
+  min-height: 64px;
+  margin: 2px 0 6px 0;
+}
+.bean-art {
+  color: $bright;
+  padding: 0;
+  margin: -3px 0;
+}
+.bean-ctrl { margin-top: 2px; }
+.bean-btn {
+  color: $orange;
+  font-size: 18px;
+  font-weight: bold;
+  min-width: 30px;
+  padding: 0 8px;
+  border: 1px solid $dim;
+  border-radius: 6px;
+}
+.bean-btn:hover { color: $bg0; background-color: $orange; border-color: $orange; }
+.bean-count {
+  color: $bright;
+  font-size: 18px;
+  font-weight: bold;
+  min-width: 54px;
+}
+
+/* themes switcher */
+.theme-btn {
+  color: $orange;
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.theme-btn:hover { color: $bg0; background-color: $orange; }
+.theme-btn.active { color: $bright; font-weight: bold; }
