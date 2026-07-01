@@ -21,8 +21,8 @@ system (and swaps wallpaper + background music) on the fly.
 ## Install
 
 ```bash
-git clone https://github.com/<you>/hypr-rice.git
-cd hypr-rice
+git clone https://github.com/Stoaties/nixos-config.git
+cd nixos-config
 ./install.sh          # copies configs to ~/.config (backs up existing)
 ```
 
