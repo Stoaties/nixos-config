@@ -211,9 +211,31 @@ def set_volume(vol):
 
 
 # ---------------------------------------------------------------- reload
+def _reload_eww():
+    # eww reload re-reads the config/scss but does NOT re-apply CSS to windows
+    # that are already open, so a theme switched from the open control center
+    # keeps the old palette. Reopen whatever is open so it recompiles the scss.
+    open_wins = []
+    try:
+        out = subprocess.run(["eww", "active-windows"], env=ENV,
+                             capture_output=True, text=True).stdout
+        open_wins = [ln.split(":", 1)[0].strip()
+                     for ln in out.splitlines() if ln.strip()]
+    except Exception:
+        pass
+    subprocess.run(["eww", "reload"], env=ENV, capture_output=True)
+    if not open_wins:
+        return
+    for w in open_wins:
+        subprocess.run(["eww", "close", w], env=ENV, capture_output=True)
+    time.sleep(0.3)  # close is async; let windows tear down before reopening
+    for w in open_wins:
+        subprocess.run(["eww", "open", w], env=ENV, capture_output=True)
+
+
 def reload_chrome():
     subprocess.run(["hyprctl", "reload"], env=ENV, capture_output=True)
-    subprocess.run(["eww", "reload"], env=ENV, capture_output=True)
+    _reload_eww()
     # restart waybar so CSS is re-read cleanly
     subprocess.run(["pkill", "waybar"], env=ENV)
     time.sleep(0.4)

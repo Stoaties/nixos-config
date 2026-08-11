@@ -105,11 +105,12 @@
 (defwidget p_notif []
   (abox :title "┌─ NOTIFICATIONS ──┐" :klass "p-notif"
     (label :class "row dim" :halign "start" :visible {notifs.count == 0} :text " ── none ──")
-    (box :orientation "v" :space-evenly false
-      (for n in {notifs.list}
-        (box :class "notif" :orientation "v" :space-evenly false
-          (label :class "row" :halign "start" :limit-width 26 :text " ${n.app}: ${n.summary}")
-          (label :class "row dim" :halign "start" :limit-width 28 :text "   ${n.body}"))))
+    (scroll :class "notif-scroll" :vscroll true :hscroll false :vexpand false
+      (box :orientation "v" :space-evenly false :valign "start"
+        (for n in {notifs.list}
+          (box :class "notif" :orientation "v" :space-evenly false
+            (label :class "row" :halign "start" :limit-width 26 :text " ${n.app}: ${n.summary}")
+            (label :class "row dim" :halign "start" :limit-width 28 :text "   ${n.body}")))))
     (button :class "linkbtn" :halign "start" :onclick "dunstctl history-clear" " ├─ clear all ─┤")))
 
 ;; ---- TODO --------------------------------------------------
