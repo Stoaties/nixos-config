@@ -240,12 +240,12 @@
   :focusable false
   (bean_pane))
 
-;; Exclusive layer: reserves the right edge so tiled windows shift left
-;; (niri-style) when it opens, and snap back when it closes.
+;; Non-exclusive overlay: floats over the workspace without reflowing tiled
+;; windows -- the focused app keeps its exact geometry when the dash opens.
 (defwindow dashboard
   :monitor 0
   :geometry (geometry :anchor "right center" :width "600px" :height "100%")
   :stacking "overlay"
-  :exclusive true
+  :exclusive false
   :focusable "ondemand"
   (dashboard))
