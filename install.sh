@@ -4,7 +4,7 @@ set -e
 REPO="$(cd "$(dirname "$0")" && pwd)"
 DEST="$HOME/.config"
 BACKUP="$HOME/.config/rice-backup-$(date +%Y%m%d-%H%M%S)"
-DIRS=(hypr waybar eww kitty rofi themer)
+DIRS=(hypr waybar eww kitty rofi themer keybinds)
 
 echo "==> Installing hypr-rice into $DEST"
 mkdir -p "$DEST" "$BACKUP"
@@ -20,13 +20,13 @@ echo "    previous configs saved to $BACKUP"
 
 # portability: rewrite hard-coded /home/stoat paths to your home dir
 if [ "$HOME" != "/home/stoat" ]; then
-    grep -rIl "/home/stoat" "$DEST"/hypr "$DEST"/waybar "$DEST"/eww "$DEST"/kitty "$DEST"/rofi "$DEST"/themer 2>/dev/null \
+    grep -rIl "/home/stoat" "$DEST"/hypr "$DEST"/waybar "$DEST"/eww "$DEST"/kitty "$DEST"/rofi "$DEST"/themer "$DEST"/keybinds 2>/dev/null \
         | xargs -r sed -i "s#/home/stoat#$HOME#g"
     echo "    rewrote /home/stoat -> $HOME"
 fi
 
 # executable bits
-find "$DEST"/eww "$DEST"/themer "$DEST"/hypr -type f \( -name "*.sh" -o -name "*.py" \) -exec chmod +x {} \; 2>/dev/null || true
+find "$DEST"/eww "$DEST"/themer "$DEST"/hypr "$DEST"/keybinds -type f \( -name "*.sh" -o -name "*.py" \) -exec chmod +x {} \; 2>/dev/null || true
 
 # default wallpaper
 mkdir -p "$HOME/Pictures"
@@ -51,5 +51,5 @@ Next steps:
   3. Log into Hyprland, or reload:
        hyprctl reload; pkill waybar; (waybar &); eww reload
 
-Theme editor:  Super+T   |   Control center:  Super+Tab
+Theme editor:  Super+T   |   Control center:  Super+Tab   |   Keybinds:  Super+H
 EOF
