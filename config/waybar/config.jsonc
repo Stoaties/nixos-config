@@ -20,6 +20,7 @@
         "cpu",
         "memory",
         "disk",
+        "battery",
         "tray",
         "custom/power"
     ],
@@ -63,57 +64,80 @@
 
     "cpu": {
         "interval": 1,
-        "format": " {usage:>2}%",
+        "format": "\uf2db {usage:>2}%",
         "tooltip": true
     },
 
     "memory": {
         "interval": 2,
-        "format": " {percentage}%",
+        "format": "\uf538 {used:0.1f}/{total:0.1f} GB",
         "tooltip-format": "{used:0.1f}G / {total:0.1f}G"
     },
 
     "disk": {
         "interval": 30,
-        "format": " {percentage_used}%",
+        "format": "\uf0a0 {specific_used:0.0f}/{specific_total:0.0f} GB",
         "path": "/home",
+        "unit": "GB",
         "tooltip-format": "{used} used of {total} ({percentage_used}%)"
     },
 
+    "battery": {
+        "interval": 5,
+        "bat": "BAT0",
+        "adapter": "AC",
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        // Nerd Font glyphs: U+F244..F240 = battery empty->full (low to high),
+        // U+F0E7 = bolt (charging), U+F1E6 = plug. If these ever render blank
+        // they were stripped in an edit -- other modules here lost theirs that
+        // way. Re-add them as \uXXXX escapes, which JSON resolves on load.
+        "format": "{icon} {capacity}%",
+        "format-charging": " {capacity}%",
+        "format-plugged": " {capacity}%",
+        "format-full": " {capacity}%",
+        "format-icons": ["", "", "", "", ""],
+        "tooltip-format": "{capacity}% · {timeTo}\n{power:0.1f} W"
+    },
+
     "temperature": {
-        "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
+        // coretemp temp1_input = "Package id 0" (Intel CPU package temp). The
+        // platform path is stable across boots, unlike /sys/class/hwmon/hwmonN.
+        "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
         "input-filename": "temp1_input",
         "critical-threshold": 85,
         "format": "{icon} {temperatureC}°C",
         "format-critical": "{icon} {temperatureC}°C",
-        "format-icons": ["", "", "", "", ""],
+        "format-icons": ["\uf2cb", "\uf2ca", "\uf2c9", "\uf2c8", "\uf2c7"],
         "tooltip": true
     },
 
     "network": {
-        "format-wifi": "  {signalStrength}%",
-        "format-ethernet": "  {ipaddr}",
+        "format-wifi": "\uf1eb  {signalStrength}%",
+        "format-ethernet": "\uf0e8  {ipaddr}",
         "tooltip-format": "{ifname} via {gwaddr}\n{essid}  {ipaddr}/{cidr}",
-        "format-linked": "  {ifname} (No IP)",
-        "format-disconnected": "  Offline",
+        "format-linked": "\uf0e8  {ifname} (No IP)",
+        "format-disconnected": "\uf05e  Offline",
         "on-click": "nm-connection-editor"
     },
 
     "pulseaudio": {
         "format": "{icon} {volume}%",
         "format-bluetooth": "{icon} {volume}%",
-        "format-bluetooth-muted": "  {volume}%",
-        "format-muted": "  muted",
-        "format-source": " {volume}%",
-        "format-source-muted": "",
+        "format-bluetooth-muted": "\uf026  {volume}%",
+        "format-muted": "\uf026  muted",
+        "format-source": "\uf130 {volume}%",
+        "format-source-muted": "\uf131",
         "format-icons": {
-            "headphone": "",
-            "hands-free": "",
-            "headset": "",
-            "phone": "",
-            "portable": "",
-            "car": "",
-            "default": ["", "", ""]
+            "headphone": "\uf025",
+            "hands-free": "\uf590",
+            "headset": "\uf590",
+            "phone": "\uf095",
+            "portable": "\uf10b",
+            "car": "\uf1b9",
+            "default": ["\uf026", "\uf027", "\uf028"]
         },
         "on-click": "pavucontrol",
         "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
@@ -123,7 +147,7 @@
         "exec": "$HOME/.config/waybar/scripts/sysinfo-tooltip.sh",
         "return-type": "json",
         "interval": 3,
-        "format": "",
+        "format": "\uf0e4",
         "tooltip": true,
         "on-click": "$HOME/.config/eww/launch.sh"
     },
@@ -134,7 +158,7 @@
     },
 
     "custom/power": {
-        "format": "",
+        "format": "\uf011",
         "tooltip": false,
         "menu": "on-click",
         "menu-file": "$HOME/.config/waybar/power_menu.xml",

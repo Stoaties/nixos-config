@@ -2,7 +2,37 @@
 # Emits Waybar JSON: a static label + a rich tooltip with live system stats.
 # Output is one line of JSON: {"text":"","tooltip":"..."}
 
-TEMP_INPUT="/sys/devices/pci0000:00/0000:00:18.3/hwmon"
+# Find the CPU package sensor by name rather than by bus path: hwmonN numbering
+# is not stable across boots, and a hardcoded PCI path breaks outright on a
+# different machine. coretemp = Intel, k10temp/zenpower = AMD.
+cpu_temp() {
+    local dir name raw
+    for dir in /sys/class/hwmon/hwmon*; do
+        [ -r "$dir/name" ] && [ -r "$dir/temp1_input" ] || continue
+        read -r name <"$dir/name"
+        case $name in
+            coretemp | k10temp | zenpower)
+                read -r raw <"$dir/temp1_input"
+                awk -v t="$raw" 'BEGIN{printf "%.0f°C", t/1000}'
+                return
+                ;;
+        esac
+    done
+    # No package sensor: fall back to the x86 package thermal zone, then acpitz.
+    local zone want
+    for want in x86_pkg_temp acpitz; do
+        for zone in /sys/class/thermal/thermal_zone*; do
+            [ -r "$zone/type" ] && [ -r "$zone/temp" ] || continue
+            read -r name <"$zone/type"
+            if [ "$name" = "$want" ]; then
+                read -r raw <"$zone/temp"
+                awk -v t="$raw" 'BEGIN{printf "%.0f°C", t/1000}'
+                return
+            fi
+        done
+    done
+    printf 'n/a'
+}
 
 # ---- CPU usage (sample /proc/stat twice) ------------------------------------
 read_cpu() { awk '/^cpu /{print $2+$3+$4+$6+$7+$8, $2+$3+$4+$5+$6+$7+$8}' /proc/stat; }
@@ -21,9 +51,8 @@ swap=$(free -b | awk '/^Swap:/{ if($2>0) printf "%.1fG / %.1fG  (%.0f%%)", $3/10
 # ---- disk -------------------------------------------------------------------
 disk=$(df -h --output=used,size,pcent /home | awk 'NR==2{printf "%s / %s  (%s)", $1, $2, $3}')
 
-# ---- cpu temp (k10temp) -----------------------------------------------------
-traw=$(cat "$TEMP_INPUT"/hwmon*/temp1_input 2>/dev/null | head -1)
-temp=$([ -n "$traw" ] && awk -v t="$traw" 'BEGIN{printf "%.0f°C", t/1000}' || echo "n/a")
+# ---- cpu temp ---------------------------------------------------------------
+temp=$(cpu_temp)
 
 # ---- uptime -----------------------------------------------------------------
 up=$(awk '{s=int($1); d=int(s/86400); h=int((s%86400)/3600); m=int((s%3600)/60);

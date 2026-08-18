@@ -55,6 +55,7 @@ tooltip label {
 #backlight,
 #network,
 #pulseaudio,
+#battery,
 #power-profiles-daemon,
 #custom-sysinfo,
 #tray,
@@ -140,9 +141,28 @@ window#waybar.empty #window {
 #disk              { color: @blue;   }
 #power-profiles-daemon { color: @green; }
 
+#battery           { color: @green;  }
+
 #network.disconnected { color: @red; }
 #pulseaudio.muted     { color: @gray; }
 #temperature.critical { color: @red; }
+
+/* battery states: green ok, yellow low, blinking red when critical */
+#battery.charging,
+#battery.plugged   { color: @aqua;   }
+#battery.warning   { color: @yellow; }
+#battery.critical  { color: @red;    }
+#battery.critical:not(.charging) {
+    animation: battery-blink 1.5s steps(2, start) infinite alternate;
+}
+
+@keyframes battery-blink {
+    to {
+        color: @bg0;
+        background-color: @red;
+        border-radius: 8px;
+    }
+}
 
 #power-profiles-daemon.performance  { color: @red;    }
 #power-profiles-daemon.balanced     { color: @blue;   }
